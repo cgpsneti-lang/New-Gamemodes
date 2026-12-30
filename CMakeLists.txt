@@ -2,15 +2,16 @@ cmake_minimum_required(VERSION 3.21)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
-
 project(NewGamemodes VERSION 0.1.0)
-
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
-
 if (NOT DEFINED ENV{GEODE_SDK})
-    message(FATAL_ERROR "Unable to find Geode SDK! Set GEODE_SDK to your Geode SDK directory.")
+    message(FATAL_ERROR "Unable to find Geode SDK!")
 endif()
-
+# Work around the duplicate declaration in the SDK header.
+set(header "$ENV{GEODE_SDK}/loader/include/Geode/cocos/platform/win32/CCFileUtilsWin32.h")
+file(READ "${header}" contents)
+string(REGEX REPLACE "(^|\n)[ \t]*bool init\(\);" "\\1" contents "${contents}")
+file(WRITE "${header}" "${contents}")
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 setup_geode_mod(${PROJECT_NAME})
