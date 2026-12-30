@@ -2,19 +2,17 @@ cmake_minimum_required(VERSION 3.21)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+
 project(NewGamemodes VERSION 0.1.0)
+
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
+
 if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK!")
 endif()
-set(header "$ENV{GEODE_SDK}/loader/include/Geode/cocos/platform/win32/CCFileUtilsWin32.h")
-execute_process(
-    COMMAND sed -i "/^[ \t]*bool init();$/d" "${header}"
-    RESULT_VARIABLE patch_result
-)
-if (NOT patch_result EQUAL 0)
-    message(FATAL_ERROR "Failed to patch duplicate init declaration in Geode SDK header")
-endif()
+
+# Let the pinned Geode SDK provide its own headers unchanged.
+# Do not patch platform-specific SDK headers from the mod's CMake project.
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 setup_geode_mod(${PROJECT_NAME})
