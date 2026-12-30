@@ -9,8 +9,12 @@ if (NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Unable to find Geode SDK!")
 endif()
 set(header "$ENV{GEODE_SDK}/loader/include/Geode/cocos/platform/win32/CCFileUtilsWin32.h")
-file(READ "${header}" contents)
-string(REGEX REPLACE [[(^|[\n])[ \t]*bool init\(\);]] [[\1]] contents "${contents}")
-file(WRITE "${header}" "${contents}")
+execute_process(
+    COMMAND sed -i "/^[ \t]*bool init();$/d" "${header}"
+    RESULT_VARIABLE patch_result
+)
+if (NOT patch_result EQUAL 0)
+    message(FATAL_ERROR "Failed to patch duplicate init declaration in Geode SDK header")
+endif()
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 setup_geode_mod(${PROJECT_NAME})
