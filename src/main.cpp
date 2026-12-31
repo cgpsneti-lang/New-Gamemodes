@@ -89,35 +89,35 @@ void setMode(GJBaseGameLayer* game, Mode mode) {
 void registerCustomPortals() {
     // These are real custom trigger objects (ref object 1613), not repainted
     // solid/hazard objects. Each uses an existing portal-front sprite frame.
-    GameObjectsFactory::registerGameObject(
-        GameObjectsFactory::createTriggerConfig(
-            SonicbotPortal,
-            "portal_01_front_001.png",
-            [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
-                setMode(game, Mode::Sonicbot);
-            }
-        )
+    auto sonic = GameObjectsFactory::createTriggerConfig(
+        SonicbotPortal, "portal_01_front_001.png",
+        [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
+            setMode(game, Mode::Sonicbot);
+        }
     );
+    sonic->m_createTabBar = 5; // Geometry Dash portal tab
+    sonic->m_tabBarInsertIndex = 16;
+    GameObjectsFactory::registerGameObject(sonic);
 
-    GameObjectsFactory::registerGameObject(
-        GameObjectsFactory::createTriggerConfig(
-            RocopterPortal,
-            "portal_02_front_001.png",
-            [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
-                setMode(game, Mode::Rocopter);
-            }
-        )
+    auto roco = GameObjectsFactory::createTriggerConfig(
+        RocopterPortal, "portal_02_front_001.png",
+        [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
+            setMode(game, Mode::Rocopter);
+        }
     );
+    roco->m_createTabBar = 5;
+    roco->m_tabBarInsertIndex = 17;
+    GameObjectsFactory::registerGameObject(roco);
 
-    GameObjectsFactory::registerGameObject(
-        GameObjectsFactory::createTriggerConfig(
-            SlimecubePortal,
-            "portal_03_front_001.png",
-            [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
-                setMode(game, Mode::Slimecube);
-            }
-        )
+    auto slime = GameObjectsFactory::createTriggerConfig(
+        SlimecubePortal, "portal_03_front_001.png",
+        [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
+            setMode(game, Mode::Slimecube);
+        }
     );
+    slime->m_createTabBar = 5;
+    slime->m_tabBarInsertIndex = 18;
+    GameObjectsFactory::registerGameObject(slime);
 }
 }
 
