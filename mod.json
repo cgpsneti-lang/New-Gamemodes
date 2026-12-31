@@ -1,11 +1,12 @@
 {
   "geode": "5.11.2",
-  "gd": {
-    "android": "2.2081"
-  },
+  "gd": { "android": "2.2081" },
   "id": "cgpsneti.new-gamemodes",
   "name": "New Gamemodes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "developer": "cgpsneti-lang",
-  "description": "Adds experimental Sonicbot, Rocopter, and Slimecube gamemodes with level-editor portals."
+  "description": "Experimental Sonicbot, Rocopter, and Slimecube gameplay triggers.",
+  "dependencies": {
+    "user95401.game-objects-factory": { "version": "1.1.2", "importance": "required" }
+  }
 }
