@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include <main.hpp>
-#include <impl.hpp>
+#include "../include/main.hpp"
+#include "../include/impl.hpp"
 
 using namespace geode::prelude;
 
