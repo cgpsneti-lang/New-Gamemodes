@@ -16,12 +16,14 @@ class $modify(NewGamemodesPlayer, PlayerObject) {
         Mode mode = Mode::Normal;
         bool held = false;
         bool slimeAirJumpUsed = false;
+        bool slimeWasGrounded = true;
     };
 
     void resetObject() {
         m_fields->mode = Mode::Normal;
         m_fields->held = false;
         m_fields->slimeAirJumpUsed = false;
+        m_fields->slimeWasGrounded = true;
         PlayerObject::resetObject();
     }
 
@@ -38,10 +40,9 @@ class $modify(NewGamemodesPlayer, PlayerObject) {
         } else if (m_fields->mode == Mode::Rocopter) {
             // Start the rotor lift immediately; holding jump keeps it airborne.
             m_yVelocity = up * 9.0;
-        } else if (m_fields->mode == Mode::Slimecube && !wasGrounded && !m_fields->slimeAirJumpUsed) {
-            // One extra elastic mid-air bounce per landing.
-            m_yVelocity = up * 19.0;
-            m_fields->slimeAirJumpUsed = true;
+        } else if (m_fields->mode == Mode::Slimecube) {
+            // Tap triggers GD's spider-style snap action rather than a high jump.
+            spiderTestJump(true);
         }
         return result;
     }
@@ -62,8 +63,13 @@ class $modify(NewGamemodesPlayer, PlayerObject) {
             const double upwardSpeed = up * m_yVelocity;
             m_yVelocity = up * std::clamp(upwardSpeed + 52.0 * dt, -5.0, 13.0);
         }
-        if (m_isOnGround) {
-            m_fields->slimeAirJumpUsed = false;
+        if (m_fields->mode == Mode::Slimecube) {
+            // Low automatic bounce on each newly detected landing.
+            if (m_isOnGround && !m_fields->slimeWasGrounded) {
+                const double up = m_isUpsideDown ? -1.0 : 1.0;
+                m_yVelocity = up * 7.5;
+            }
+            m_fields->slimeWasGrounded = m_isOnGround;
         }
     }
 
@@ -72,6 +78,7 @@ public:
         m_fields->mode = mode;
         m_fields->held = false;
         m_fields->slimeAirJumpUsed = false;
+        m_fields->slimeWasGrounded = true;
     }
 };
 
@@ -94,7 +101,7 @@ GameObjectsFactory::GameObjectConfig* colourPortal(
     int buttonBackground,
     int insertIndex
 ) {
-    config->m_createTabBar = 5; // Portal tab
+    config->m_createTabBar = 12; // Factory trigger/portal tab
     config->m_tabBarInsertIndex = insertIndex;
     config->m_createBtnBg = buttonBackground;
     config->m_customSetup = [colour](GameObject* object) {
@@ -109,7 +116,7 @@ void registerCustomPortals() {
     // immediately distinguishable from the vanilla portals and from each other.
     auto sonic = colourPortal(
         GameObjectsFactory::createTriggerConfig(
-            SonicbotPortal, "portal_01_front_001.png",
+            SonicbotPortal, "edit_eEventLinkBtn_001.png",
             [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
                 setMode(game, Mode::Sonicbot);
             }
@@ -120,7 +127,7 @@ void registerCustomPortals() {
 
     auto roco = colourPortal(
         GameObjectsFactory::createTriggerConfig(
-            RocopterPortal, "portal_02_front_001.png",
+            RocopterPortal, "edit_eEventLinkBtn_001.png",
             [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
                 setMode(game, Mode::Rocopter);
             }
@@ -131,7 +138,7 @@ void registerCustomPortals() {
 
     auto slime = colourPortal(
         GameObjectsFactory::createTriggerConfig(
-            SlimecubePortal, "portal_03_front_001.png",
+            SlimecubePortal, "edit_eEventLinkBtn_001.png",
             [](EffectGameObject*, GJBaseGameLayer* game, int, gd::vector<int> const*) {
                 setMode(game, Mode::Slimecube);
             }
@@ -147,5 +154,5 @@ $execute {
 }
 
 $on_mod(Loaded) {
-    log::info("New Gamemodes 0.2.3: coloured portals and stronger movement modes registered.");
+    log::info("New Gamemodes 0.2.4: corrected editor tab and automatic Slimecube bounce.");
 }
