@@ -12,13 +12,12 @@ using namespace geode::prelude;
 
 namespace {
 enum class Mode { Normal, Sonicbot, Rocopter, Slimecube };
-struct Definition { int id; Mode mode; const char* label; ccColor3B color; };
+struct Definition { int id; int portalID; Mode mode; const char* label; ccColor3B color; };
 constexpr int baseTrigger = 1613;
-constexpr std::array<Definition, 4> definitions {{
-    {87401, Mode::Sonicbot, "SONIC", {80, 180, 255}},
-    {87402, Mode::Rocopter, "ROCO", {255, 170, 65}},
-    {87403, Mode::Slimecube, "SLIME", {100, 255, 120}},
-    {87404, Mode::Normal, "NORMAL", {220, 220, 220}}
+constexpr std::array<Definition, 3> definitions {{
+    {87401, 745, Mode::Sonicbot, "SONIC", {80, 180, 255}},
+    {87402, 1933, Mode::Rocopter, "ROCO", {255, 170, 65}},
+    {87403, 12, Mode::Slimecube, "SLIME", {100, 255, 120}}
 }};
 const Definition* definition(int id) {
     for (auto const& item : definitions) if (item.id == id) return &item;
@@ -31,9 +30,10 @@ void decorate(GameObject* obj, const Definition& def) {
 void registerKeys() {
     auto toolbox = ObjectToolbox::sharedState();
     if (!toolbox) return;
-    auto frame = toolbox->intKeyToFrame(baseTrigger);
-    if (!frame || !*frame) return;
-    for (auto const& def : definitions) toolbox->m_allKeys[def.id] = frame;
+    for (auto const& def : definitions) {
+        auto frame = toolbox->intKeyToFrame(def.portalID);
+        if (frame && *frame) toolbox->m_allKeys[def.id] = frame;
+    }
 }
 }
 
@@ -96,7 +96,7 @@ class $modify(NewGamemodesObject, GameObject) {
     static GameObject* createWithKey(int key) {
         auto def = definition(key);
         if (!def) return GameObject::createWithKey(key);
-        auto obj = GameObject::createWithKey(baseTrigger);
+        auto obj = GameObject::createWithKey(def->portalID);
         if (obj) {
             obj->m_objectID = key;
             decorate(obj, *def);
@@ -110,7 +110,7 @@ class $modify(NewGamemodesObject, GameObject) {
             for (auto const& def : definitions) {
                 if (values[1] != std::to_string(def.id)) continue;
                 auto original = values[1];
-                values[1] = std::to_string(baseTrigger);
+                values[1] = std::to_string(def.portalID);
                 auto obj = GameObject::objectFromVector(values, present, layer, lowDetail);
                 values[1] = original;
                 if (obj) {
@@ -139,11 +139,12 @@ class $modify(NewGamemodesEffect, EffectGameObject) {
         // Preserve custom IDs while using the base trigger serialization.
         auto def = definition(m_objectID);
         if (!def) return EffectGameObject::getSaveString(layer);
-        m_objectID = baseTrigger;
+        m_objectID = def->portalID;
         std::string saved = EffectGameObject::getSaveString(layer);
         m_objectID = def->id;
-        auto key = saved.find("1,1613,");
-        if (key == 0) saved.replace(2, 4, std::to_string(def->id));
+        auto baseKey = std::string("1,") + std::to_string(def->portalID) + ",";
+        auto key = saved.find(baseKey);
+        if (key == 0) saved.replace(2, std::to_string(def->portalID).size(), std::to_string(def->id));
         return saved;
     }
 };
