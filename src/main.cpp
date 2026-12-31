@@ -13,11 +13,11 @@ using namespace geode::prelude;
 namespace {
 enum class Mode { Normal, Sonicbot, Rocopter, Slimecube };
 struct Definition { int id; int portalID; Mode mode; const char* label; ccColor3B color; };
-constexpr int baseTrigger = 1613;
+constexpr int baseTrigger = 1613; // Non-lethal trigger object used as the custom portal carrier.
 constexpr std::array<Definition, 3> definitions {{
-    {87401, 745, Mode::Sonicbot, "SONIC", {80, 180, 255}},
-    {87402, 1933, Mode::Rocopter, "ROCO", {255, 170, 65}},
-    {87403, 12, Mode::Slimecube, "SLIME", {100, 255, 120}}
+    {87401, baseTrigger, Mode::Sonicbot, "SONIC", {80, 180, 255}},
+    {87402, baseTrigger, Mode::Rocopter, "ROCO", {255, 170, 65}},
+    {87403, baseTrigger, Mode::Slimecube, "SLIME", {100, 255, 120}}
 }};
 const Definition* definition(int id) {
     for (auto const& item : definitions) if (item.id == id) return &item;
