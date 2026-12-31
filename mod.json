@@ -5,7 +5,7 @@
   },
   "id": "cgpsneti.new-gamemodes",
   "name": "New Gamemodes",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "developer": "cgpsneti-lang",
-  "description": "Experimental Sonicbot, Rocopter, and Slimecube gameplay triggers."
+  "description": "Experimental Sonicbot, Rocopter, and Slimecube modes with distinct coloured portals and stronger movement controls."
 }
