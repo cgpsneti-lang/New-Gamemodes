@@ -1,7 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayerObject.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
-#include <Geode/cocos/CCDrawNode.h>
 #include <algorithm>
 #include "../include/main.hpp"
 #include "../include/impl.hpp"
